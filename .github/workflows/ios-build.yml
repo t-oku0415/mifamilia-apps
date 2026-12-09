@@ -72,5 +72,6 @@ jobs:
         run: |
           printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
           export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          node -e "const f='eas.json',j=JSON.parse(require('fs').readFileSync(f));const i=j.submit.production.ios;i.ascApiKeyPath=process.env.EXPO_ASC_API_KEY_PATH;i.ascApiKeyIssuerId=process.env.EXPO_ASC_ISSUER_ID;i.ascApiKeyId=process.env.EXPO_ASC_KEY_ID;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
           npx -y eas-cli@latest submit --platform ios --profile production --path "$RUNNER_TEMP/${{ matrix.app }}.ipa" --non-interactive
           rm -f "$RUNNER_TEMP/AuthKey.p8"
