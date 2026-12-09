@@ -14,7 +14,7 @@ on:
         required: true
         default: 'plant-water'
       runner:
-        description: 'macOSの種類（混んでいる時は macos-15 などに変える）'
+        description: 'macOSの種類（Xcode 26.6 が必要なため通常は macos-26。15系はXcode 26.3止まりでビルド不可）'
         type: choice
         options: [macos-26, macos-15, macos-15-intel]
         default: macos-26
@@ -22,6 +22,9 @@ on:
         description: 'TestFlight に送る'
         type: boolean
         default: true
+      attempt:
+        description: '自動再試行の回数（触らなくてよい）'
+        default: '1'
 
 jobs:
   plan:
@@ -30,6 +33,8 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       runner: ${{ steps.m.outputs.runner }}
       submit: ${{ steps.m.outputs.submit }}
+      apps: ${{ steps.m.outputs.apps }}
+      attempt: ${{ steps.m.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
         if: github.event_name == 'push'
@@ -48,6 +53,8 @@ jobs:
           echo "matrix=$(echo "$APPS" | python3 -c 'import sys,json;print(json.dumps([a.strip() for a in sys.stdin.read().split(",") if a.strip()]))')" >> "$GITHUB_OUTPUT"
           echo "runner=$RUNNER" >> "$GITHUB_OUTPUT"
           echo "submit=$SUBMIT" >> "$GITHUB_OUTPUT"
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
+          echo "attempt=${{ inputs.attempt || '1' }}" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
@@ -114,3 +121,21 @@ jobs:
           node -e "const f='eas.json',j=JSON.parse(require('fs').readFileSync(f));const i=j.submit.production.ios;i.ascApiKeyPath=process.env.EXPO_ASC_API_KEY_PATH;i.ascApiKeyIssuerId=process.env.EXPO_ASC_ISSUER_ID;i.ascApiKeyId=process.env.EXPO_ASC_KEY_ID;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
           npx -y eas-cli@latest submit --platform ios --profile production --path "$RUNNER_TEMP/${{ matrix.app }}.ipa" --non-interactive
           rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+  # macOS arm64 が混雑して「job was not acquired」で取り消された時だけ、時間をおいて自動で再実行（最大12回）
+  retry:
+    needs: [plan, build]
+    if: always() && needs.build.result == 'cancelled' && fromJSON(needs.plan.outputs.attempt) < 12
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APPS: ${{ needs.plan.outputs.apps }}
+          RUNNER: ${{ needs.plan.outputs.runner }}
+          SUBMIT: ${{ needs.plan.outputs.submit }}
+          NEXT: ${{ fromJSON(needs.plan.outputs.attempt) + 1 }}
+        run: |
+          sleep 600
+          gh workflow run ios-build.yml -R "$GITHUB_REPOSITORY" --ref main -f apps="$APPS" -f runner="$RUNNER" -f submit="$SUBMIT" -f attempt="$NEXT"
