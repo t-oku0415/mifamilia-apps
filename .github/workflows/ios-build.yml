@@ -49,16 +49,24 @@ jobs:
           sudo xcode-select -s "$X"
           xcodebuild -version
       - name: Unpack sources
-        run: tar xJf apps.tar.xz
+        run: mkdir -p apps && tar xJf bundles/${{ matrix.app }}.tar.xz -C apps
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install
         working-directory: apps/${{ matrix.app }}
         run: npm install --no-audit --no-fund
+      - name: Link Expo project
+        working-directory: apps/${{ matrix.app }}
+        run: npx -y eas-cli@latest init --non-interactive --force
       - name: Build (local on this Mac, uses no EAS build credits)
         working-directory: apps/${{ matrix.app }}
-        run: npx -y eas-cli@latest build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/${{ matrix.app }}.ipa"
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          npx -y eas-cli@latest build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/${{ matrix.app }}.ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.app }}-ipa
