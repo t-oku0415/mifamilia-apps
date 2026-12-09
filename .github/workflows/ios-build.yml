@@ -135,7 +135,7 @@ jobs:
           APPS: ${{ needs.plan.outputs.apps }}
           RUNNER: ${{ needs.plan.outputs.runner }}
           SUBMIT: ${{ needs.plan.outputs.submit }}
-          NEXT: ${{ fromJSON(needs.plan.outputs.attempt) + 1 }}
+          ATTEMPT: ${{ needs.plan.outputs.attempt }}
         run: |
           sleep 600
-          gh workflow run ios-build.yml -R "$GITHUB_REPOSITORY" --ref main -f apps="$APPS" -f runner="$RUNNER" -f submit="$SUBMIT" -f attempt="$NEXT"
+          gh workflow run ios-build.yml -R "$GITHUB_REPOSITORY" --ref main -f apps="$APPS" -f runner="$RUNNER" -f submit="$SUBMIT" -f attempt="$((ATTEMPT+1))"
