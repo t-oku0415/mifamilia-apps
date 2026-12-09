@@ -1,0 +1,70 @@
+name: iOS build (free, GitHub macOS)
+
+# 手動実行: Actions タブ → "iOS build" → Run workflow
+# apps: ビルドするアプリのフォルダ名をカンマ区切りで（例: split-tip,wareki）
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'apps/ の下のフォルダ名（カンマ区切り）'
+        required: true
+        default: 'split-tip,birthday-reminder,plant-water,unit-converter,wage-calc,wareki,tally-counter,bubble-level,noise-meter'
+      submit:
+        description: 'TestFlight に送る'
+        type: boolean
+        default: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          echo "matrix=$(echo '${{ inputs.apps }}' | python3 -c 'import sys,json;print(json.dumps([a.strip() for a in sys.stdin.read().split(",") if a.strip()]))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_NO_VCS: '1'
+      EXPO_ASC_KEY_ID: H458Y7QW6C
+      EXPO_ASC_ISSUER_ID: 0f0a54b1-05c8-48e1-8734-d0d9cdd65681
+      EXPO_APPLE_TEAM_ID: 2NX6KS5AKA
+      EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack sources
+        run: tar xJf apps.tar.xz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: apps/${{ matrix.app }}
+        run: npm install --no-audit --no-fund
+      - name: Build (local on this Mac, uses no EAS build credits)
+        working-directory: apps/${{ matrix.app }}
+        run: npx -y eas-cli@latest build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/${{ matrix.app }}.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-ipa
+          path: ${{ runner.temp }}/${{ matrix.app }}.ipa
+          retention-days: 7
+      - name: Submit to TestFlight
+        if: ${{ inputs.submit }}
+        working-directory: apps/${{ matrix.app }}
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          npx -y eas-cli@latest submit --platform ios --profile production --path "$RUNNER_TEMP/${{ matrix.app }}.ipa" --non-interactive
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
