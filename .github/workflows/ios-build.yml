@@ -59,6 +59,12 @@ jobs:
       - name: Link Expo project
         working-directory: apps/${{ matrix.app }}
         run: npx -y eas-cli@latest init --non-interactive --force
+      - name: Register signing profile (new apps only)
+        if: hashFiles(format('creds/{0}.mobileprovision', matrix.app)) != ''
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          npm i -g eas-cli@latest --no-audit --no-fund >/dev/null
+          EAS_ROOT="$(npm root -g)/eas-cli" node ../../scripts/setup-ios-creds.js ../../creds/${{ matrix.app }}.mobileprovision
       - name: Build (local on this Mac, uses no EAS build credits)
         working-directory: apps/${{ matrix.app }}
         env:
