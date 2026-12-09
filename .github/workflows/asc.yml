@@ -1,0 +1,22 @@
+name: App Store Connect (API)
+
+# asc-request.json を書き換えて push すると実行（中身は scripts/asc.mjs の cmds を参照）
+on:
+  push:
+    branches: [main]
+    paths: [asc-request.json]
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: H458Y7QW6C
+          ASC_ISSUER_ID: 0f0a54b1-05c8-48e1-8734-d0d9cdd65681
+        run: node scripts/asc.mjs asc-request.json
