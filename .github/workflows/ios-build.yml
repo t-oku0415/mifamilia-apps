@@ -26,7 +26,7 @@ jobs:
 
   build:
     needs: plan
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -42,6 +42,12 @@ jobs:
       EXPO_APPLE_TEAM_TYPE: INDIVIDUAL
     steps:
       - uses: actions/checkout@v4
+      - name: Use newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
       - name: Unpack sources
         run: tar xJf apps.tar.xz
       - uses: actions/setup-node@v4
