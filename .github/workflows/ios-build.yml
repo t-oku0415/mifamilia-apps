@@ -2,7 +2,11 @@ name: iOS build (free, GitHub macOS)
 
 # 手動実行: Actions タブ → "iOS build" → Run workflow
 # apps: ビルドするアプリのフォルダ名をカンマ区切りで（例: split-tip,wareki）
+# もう1つの起動方法: build-request.txt を書き換えてアップロード（1行目=アプリ、2行目=macOSの種類）
 on:
+  push:
+    branches: [main]
+    paths: [build-request.txt]
   workflow_dispatch:
     inputs:
       apps:
@@ -24,14 +28,30 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      runner: ${{ steps.m.outputs.runner }}
+      submit: ${{ steps.m.outputs.submit }}
     steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
       - id: m
+        env:
+          IN_APPS: ${{ inputs.apps }}
+          IN_RUNNER: ${{ inputs.runner }}
+          IN_SUBMIT: ${{ inputs.submit }}
         run: |
-          echo "matrix=$(echo '${{ inputs.apps }}' | python3 -c 'import sys,json;print(json.dumps([a.strip() for a in sys.stdin.read().split(",") if a.strip()]))')" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            APPS=$(sed -n 1p build-request.txt); RUNNER=$(sed -n 2p build-request.txt); SUBMIT=true
+          else
+            APPS="$IN_APPS"; RUNNER="$IN_RUNNER"; SUBMIT="$IN_SUBMIT"
+          fi
+          case "$RUNNER" in macos-26|macos-15|macos-15-intel) ;; *) RUNNER=macos-26;; esac
+          echo "matrix=$(echo "$APPS" | python3 -c 'import sys,json;print(json.dumps([a.strip() for a in sys.stdin.read().split(",") if a.strip()]))')" >> "$GITHUB_OUTPUT"
+          echo "runner=$RUNNER" >> "$GITHUB_OUTPUT"
+          echo "submit=$SUBMIT" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: ${{ needs.plan.outputs.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -84,7 +104,7 @@ jobs:
           path: ${{ runner.temp }}/${{ matrix.app }}.ipa
           retention-days: 7
       - name: Submit to TestFlight
-        if: ${{ inputs.submit }}
+        if: ${{ needs.plan.outputs.submit == 'true' }}
         working-directory: apps/${{ matrix.app }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
