@@ -8,7 +8,12 @@ on:
       apps:
         description: 'apps/ の下のフォルダ名（カンマ区切り）'
         required: true
-        default: 'split-tip,birthday-reminder,plant-water,unit-converter,wage-calc,wareki,tally-counter,bubble-level,noise-meter'
+        default: 'plant-water'
+      runner:
+        description: 'macOSの種類（混んでいる時は macos-15 などに変える）'
+        type: choice
+        options: [macos-26, macos-15, macos-15-intel]
+        default: macos-26
       submit:
         description: 'TestFlight に送る'
         type: boolean
@@ -26,7 +31,7 @@ jobs:
 
   build:
     needs: plan
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
