@@ -1,1 +1,2 @@
-[{"cmd":"status","apps":["6844474003"]}]
+[{"cmd":"raw","method":"GET","path":"/v1/apps?limit=50&fields[apps]=name,bundleId"},
+ {"cmd":"status","apps":["6844853597","6844899944","6845053490"]}]
