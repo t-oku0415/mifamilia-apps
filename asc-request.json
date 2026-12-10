@@ -1,2 +1,3 @@
-[{"cmd":"raw","method":"GET","path":"/v1/apps?limit=50&fields[apps]=name,bundleId"},
- {"cmd":"status","apps":["6844853597","6844899944","6845053490"]}]
+[{"cmd":"status","apps":["6844474841"]},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844853597/reviewSubmissions?limit=3"},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844899944/reviewSubmissions?limit=3"}]
