@@ -1,1 +1,1 @@
-[{"cmd":"status","apps":["6844474003"]}]
+[{"cmd":"attach-latest-build","app":"6844474003","version":"5541a587-c7de-4ea2-ba1c-47228ae49c89"},{"cmd":"raw","method":"GET","path":"/v1/appStoreVersions/5541a587-c7de-4ea2-ba1c-47228ae49c89/build"}]
