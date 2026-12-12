@@ -1,6 +1,10 @@
 [
- {"cmd":"raw","method":"PATCH","path":"/v1/ageRatingDeclarations/e0950924-70d2-4b43-b9e2-a48efa5b5cd4","body":{"data":{"type":"ageRatingDeclarations","id":"e0950924-70d2-4b43-b9e2-a48efa5b5cd4","attributes":{"advertising":true}}}},
- {"cmd":"raw","method":"PATCH","path":"/v1/ageRatingDeclarations/a39b965c-4d99-4976-b88a-c1911cc7f208","body":{"data":{"type":"ageRatingDeclarations","id":"a39b965c-4d99-4976-b88a-c1911cc7f208","attributes":{"advertising":true}}}},
- {"cmd":"raw","method":"GET","path":"/v1/ageRatingDeclarations/e0950924-70d2-4b43-b9e2-a48efa5b5cd4?fields[ageRatingDeclarations]=advertising"},
- {"cmd":"raw","method":"GET","path":"/v1/ageRatingDeclarations/a39b965c-4d99-4976-b88a-c1911cc7f208?fields[ageRatingDeclarations]=advertising"}
+ {"cmd":"raw","method":"PATCH","path":"/v1/reviewSubmissionItems/OTViMjRlYjAtNmNjMS00MzhiLWFhMWUtOWJhMWY3YzBiNTIyfDZ8ODk3MjU1NjQz","body":{"data":{"type":"reviewSubmissionItems","id":"OTViMjRlYjAtNmNjMS00MzhiLWFhMWUtOWJhMWY3YzBiNTIyfDZ8ODk3MjU1NjQz","attributes":{"resolved":true}}}},
+ {"cmd":"raw","method":"PATCH","path":"/v1/reviewSubmissions/95b24eb0-6cc1-438b-aa1e-9ba1f7c0b522","body":{"data":{"type":"reviewSubmissions","id":"95b24eb0-6cc1-438b-aa1e-9ba1f7c0b522","attributes":{"submitted":true}}}},
+ {"cmd":"raw","method":"PATCH","path":"/v1/reviewSubmissionItems/ZjU3ZWFlNjAtMjQ1Yy00MTAzLTg5OTQtYWY3MjgyN2YyMjVmfDZ8ODk3MjY0NTE1","body":{"data":{"type":"reviewSubmissionItems","id":"ZjU3ZWFlNjAtMjQ1Yy00MTAzLTg5OTQtYWY3MjgyN2YyMjVmfDZ8ODk3MjY0NTE1","attributes":{"resolved":true}}}},
+ {"cmd":"raw","method":"PATCH","path":"/v1/reviewSubmissions/f57eae60-245c-4103-8994-af72827f225f","body":{"data":{"type":"reviewSubmissions","id":"f57eae60-245c-4103-8994-af72827f225f","attributes":{"submitted":true}}}},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844853597/reviewSubmissions?limit=3"},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844899944/reviewSubmissions?limit=3"},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844853597/appStoreVersions?limit=1&fields[appStoreVersions]=versionString,appStoreState"},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844899944/appStoreVersions?limit=1&fields[appStoreVersions]=versionString,appStoreState"}
 ]
