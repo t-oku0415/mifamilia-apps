@@ -1,1 +1,6 @@
-[{"cmd":"status","apps":["6844474841","6844853597","6844899944","6844474003","6845053490"]}]
+[
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844853597/appInfos?include=ageRatingDeclaration"},
+ {"cmd":"raw","method":"GET","path":"/v1/apps/6844899944/appInfos?include=ageRatingDeclaration"},
+ {"cmd":"raw","method":"GET","path":"/v1/reviewSubmissions/95b24eb0-6cc1-438b-aa1e-9ba1f7c0b522/items"},
+ {"cmd":"raw","method":"GET","path":"/v1/reviewSubmissions/f57eae60-245c-4103-8994-af72827f225f/items"}
+]
