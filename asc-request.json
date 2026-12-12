@@ -1,6 +1,6 @@
 [
- {"cmd":"raw","method":"GET","path":"/v1/apps/6844853597/appInfos?include=ageRatingDeclaration"},
- {"cmd":"raw","method":"GET","path":"/v1/apps/6844899944/appInfos?include=ageRatingDeclaration"},
- {"cmd":"raw","method":"GET","path":"/v1/reviewSubmissions/95b24eb0-6cc1-438b-aa1e-9ba1f7c0b522/items"},
- {"cmd":"raw","method":"GET","path":"/v1/reviewSubmissions/f57eae60-245c-4103-8994-af72827f225f/items"}
+ {"cmd":"raw","method":"PATCH","path":"/v1/ageRatingDeclarations/e0950924-70d2-4b43-b9e2-a48efa5b5cd4","body":{"data":{"type":"ageRatingDeclarations","id":"e0950924-70d2-4b43-b9e2-a48efa5b5cd4","attributes":{"advertising":true}}}},
+ {"cmd":"raw","method":"PATCH","path":"/v1/ageRatingDeclarations/a39b965c-4d99-4976-b88a-c1911cc7f208","body":{"data":{"type":"ageRatingDeclarations","id":"a39b965c-4d99-4976-b88a-c1911cc7f208","attributes":{"advertising":true}}}},
+ {"cmd":"raw","method":"GET","path":"/v1/ageRatingDeclarations/e0950924-70d2-4b43-b9e2-a48efa5b5cd4?fields[ageRatingDeclarations]=advertising"},
+ {"cmd":"raw","method":"GET","path":"/v1/ageRatingDeclarations/a39b965c-4d99-4976-b88a-c1911cc7f208?fields[ageRatingDeclarations]=advertising"}
 ]
